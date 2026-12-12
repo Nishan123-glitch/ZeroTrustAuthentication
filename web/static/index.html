@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aegis-Q: Sovereign Command & 3-Layer Quantum Security Console</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ========================================================================
+       PERSISTENT ZERO-TRUST SECURITY HUD - ALWAYS VISIBLE ACROSS ALL SCREENS
+       ======================================================================== -->
+  <header class="security-hud">
+    <!-- Brand & Platform Identity -->
+    <div class="hud-brand">
+      <div class="hud-logo">🛡️</div>
+      <div class="hud-titles">
+        <h1>Aegis-Q Sovereign Command</h1>
+        <p>3-Layer Quantum-Resistant Zero-Trust Architecture</p>
+      </div>
+    </div>
+
+    <!-- PROMINENT DYNAMIC TRUST SCORE GAUGE -->
+    <div class="hud-trust-center">
+      <div class="trust-gauge-container">
+        <svg class="trust-gauge-svg" viewBox="0 0 60 60">
+          <circle class="gauge-bg" cx="30" cy="30" r="25"></circle>
+          <circle id="hudGaugeProgress" class="gauge-progress" cx="30" cy="30" r="25"></circle>
+        </svg>
+        <span id="hudGaugeNumber" class="gauge-number">90</span>
+      </div>
+
+      <div class="trust-meta">
+        <div class="trust-meta-top">
+          <span class="trust-label">Continuous Trust Score</span>
+          <span id="hudStateBadge" class="trust-state-badge">TRUSTED</span>
+        </div>
+        <div class="trust-sparkline-container">
+          <svg class="sparkline-svg">
+            <path id="hudSparklinePath" class="sparkline-path" d="M0,10 L100,10"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3-LAYER STATUS PILLS -->
+    <div class="hud-layers">
+      <!-- Layer 1: Software PUF -->
+      <div class="layer-badge" title="Layer 1: Software PUF (Arbiter Delay + Fuzzy Extractor)">
+        <div id="hudPufDot" class="indicator-dot"></div>
+        <div class="layer-badge-text">
+          <strong>L1: Software PUF</strong>
+          <span id="hudPufStatusText">0x79A8... (Bound)</span>
+        </div>
+      </div>
+
+      <!-- Layer 2: TPM 2.0 PCR Binding -->
+      <div class="layer-badge" title="Layer 2: TPM 2.0 Platform Configuration Registers">
+        <div id="hudTpmDot" class="indicator-dot"></div>
+        <div class="layer-badge-text">
+          <strong>L2: TPM 2.0 Binding</strong>
+          <span id="hudTpmStatusText">PCRs Locked [0..15]</span>
+        </div>
+      </div>
+
+      <!-- Layer 3: QML Biometrics -->
+      <div class="layer-badge" title="Layer 3: Quantum-Inspired Variational Classifier (PennyLane)">
+        <div id="hudQmlDot" class="indicator-dot"></div>
+        <div class="layer-badge-text">
+          <strong>L3: Quantum Biometrics</strong>
+          <span id="hudQmlStatusText">PennyLane 4-Qubit VQC</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEWER SIMULATION & THREAT INJECTION CONTROLS -->
+    <div class="hud-controls">
+      <select id="hudPersonaSelector" class="persona-select" title="Switch Operator Simulation Persona">
+        <option value="owner">👤 Persona: Legitimate Operator (You)</option>
+        <option value="impostor_aggressive">⚠️ Persona: Impostor (Aggressive Hacker)</option>
+        <option value="impostor_hesitant">⚠️ Persona: Impostor (Hesitant Guest)</option>
+        <option value="synthetic_bot">🤖 Persona: Synthetic Replay Bot</option>
+      </select>
+
+      <button id="btnHudPufVerify" class="btn-hud success" onclick="window.SecurityUIManager.verifyPuf()" title="Trigger Layer 1 PUF Challenge-Response Step-Up">
+        🔑 Step-Up PUF
+      </button>
+
+      <button id="btnHudTamperTpm" class="btn-hud danger" onclick="window.SecurityUIManager.tamperTpm()" title="Simulate Evil Maid / Kernel Tampering with PCR 14">
+        ⚡ Tamper PCR 14
+      </button>
+
+      <button id="btnHudReset" class="btn-hud" onclick="window.SecurityUIManager.resetSession()" title="Restore to Golden Platform">
+        🔄 Reset
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN APP WORKSPACE
+       ======================================================================== -->
+  <div class="app-container">
+    <!-- SIDEBAR NAVIGATION -->
+    <nav class="sidebar-nav">
+      <div class="nav-category">Tactical Operations</div>
+      <a href="#" class="nav-item active" data-tab="tactical-fleet">
+        <span class="nav-item-icon">🛰️</span>
+        <span>Fleet Recon & Radar</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="treasury-desk">
+        <span class="nav-item-icon">💰</span>
+        <span>Sovereign Treasury</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="quantum-comms">
+        <span class="nav-item-icon">📡</span>
+        <span>Quantum Comms Wire</span>
+      </a>
+
+      <div class="nav-category" style="margin-top: 14px;">Security & Architecture</div>
+      <a href="#" class="nav-item" data-tab="security-lab">
+        <span class="nav-item-icon">🔬</span>
+        <span>Security Layer Lab</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="audit-matrix">
+        <span class="nav-item-icon">📜</span>
+        <span>Cyber Threat Matrix</span>
+      </a>
+    </nav>
+
+    <!-- MAIN INTERACTIVE CONTENT AREA -->
+    <main class="main-content">
+
+      <!-- ====================================================================
+           MODULE 1: TACTICAL FLEET & RECONNAISSANCE OPERATIONS
+           ==================================================================== -->
+      <section id="view-tactical-fleet" class="module-view active">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">🛰️ Tactical Fleet Recon & Asset Dispatch</h2>
+            <p class="page-subtitle">Real-time situational radar grid. Drag units across sectors to reassign tactical coordinates.</p>
+          </div>
+          <div>
+            <span class="badge badge-confidential">CLEARANCE: CONFIDENTIAL (TRUST &ge; 75)</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Interactive Radar Grid -->
+          <div class="card">
+            <div class="card-title">
+              <span>Interactive Tactical Radar & Unit Deployment</span>
+              <span style="font-size: 11px; color: var(--accent-cyan);">Drag nodes to dispatch</span>
+            </div>
+            <div id="radarContainer" class="radar-container">
+              <div class="radar-grid"></div>
+              <div class="radar-sweep"></div>
+              
+              <!-- Draggable Tactical Nodes -->
+              <div class="tactical-node" style="top: 80px; left: 110px;" data-name="Recon Drone Valkyrie-1" title="UAV Valkyrie-1 (Drag to move)">V1</div>
+              <div class="tactical-node satellite" style="top: 50px; left: 280px;" data-name="Orbital Sat Aegis-Prime" title="Aegis-Prime Orbital Sat (Drag to move)">AP</div>
+              <div class="tactical-node" style="top: 240px; left: 220px;" data-name="Cyber Sentinel Node 9" title="Cyber Node 9 (Drag to move)">S9</div>
+              <div class="tactical-node" style="top: 290px; left: 340px;" data-name="Sovereign Vault Alpha" title="Strategic Vault (Drag to move)">VA</div>
+            </div>
+          </div>
+
+          <!-- Tactical Control Console -->
+          <div class="card">
+            <div class="card-title">Tactical Operations Action Deck</div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;">
+              Operations below require tiered continuous clearance. Your biometric interactions are continuously evaluated.
+            </p>
+
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div style="background: rgba(10, 15, 29, 0.6); padding: 14px; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <strong style="font-size: 13px; color: #fff;">Recon Drone Squadron Launch</strong>
+                  <span class="badge badge-confidential">Req Trust: 75%</span>
+                </div>
+                <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px;">Deploys stealth micro-UAV swarm across Sector-7 coordinates.</p>
+                <button id="btnLaunchRecon" class="btn" style="width: 100%;">Authorize & Launch Swarm</button>
+              </div>
+
+              <div style="background: rgba(10, 15, 29, 0.6); padding: 14px; border-radius: 8px; border: 1px solid var(--border-color);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <strong style="font-size: 13px; color: #fff;">Quantum Frequency Scrambler</strong>
+                  <span class="badge badge-confidential">Req Trust: 75%</span>
+                </div>
+                <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px;">Rotates orbital satellite transponder frequencies using PUF session keys.</p>
+                <button id="btnScrambleFrequency" class="btn btn-secondary" style="width: 100%;">Scramble Transponder Net</button>
+              </div>
+
+              <div style="background: rgba(10, 15, 29, 0.6); padding: 14px; border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.3);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <strong style="font-size: 13px; color: #f87171;">Stealth Electronic Countermeasures</strong>
+                  <span class="badge badge-topsecret">Req Trust: 85% + TPM</span>
+                </div>
+                <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 10px;">High-clearance electronic warfare pulse across all active tactical sectors.</p>
+                <button id="btnStealthMode" class="btn btn-danger" style="width: 100%;">Activate Electronic Shield</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODULE 2: SOVEREIGN TREASURY & ASSET DESK
+           ==================================================================== -->
+      <section id="view-treasury-desk" class="module-view">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">💰 Sovereign Strategic Treasury & Asset Desk</h2>
+            <p class="page-subtitle">Cryptographic allocation of defense contingency funds and sovereign liquidity.</p>
+          </div>
+          <div>
+            <span class="badge badge-topsecret">TIERED CLEARANCE ENFORCED</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Transfer Authorization Form -->
+          <div class="card">
+            <div class="card-title">Initiate Sovereign Asset Transfer</div>
+            <form id="transferForm">
+              <div class="form-group">
+                <label class="form-label">Transfer Capital Amount: <strong id="transferAmountDisplay" style="color: var(--accent-cyan); font-size: 15px;">$150,000</strong></label>
+                <input type="range" id="transferAmountSlider" class="form-range" min="10000" max="2000000" step="10000" value="150000">
+                <div style="display: flex; justify-content: space-between; font-size: 10px; color: var(--text-dim); margin-top: 4px;">
+                  <span>$10,000 (Low Clearance)</span>
+                  <span>$500,000 (Confidential)</span>
+                  <span>$2,000,000 (Top-Secret)</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Strategic Asset Classification</label>
+                <select id="transferAssetSelect" class="form-select">
+                  <option value="Quantum Sovereign Bonds">Quantum Sovereign Bonds (Series Q-7)</option>
+                  <option value="USD Cyber Contingency Reserve">USD Cyber Contingency Reserve</option>
+                  <option value="Gold Custody Bullion SDR">Gold Custody Bullion SDR</option>
+                  <option value="Tactical Procurement Ledger">Tactical Procurement Ledger (Direct)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Recipient Agency / Node</label>
+                <select id="transferRecipientSelect" class="form-select">
+                  <option value="Zurich Strategic Custody">Zurich Strategic Custody (Vault-4)</option>
+                  <option value="NORAD Defense Grid Operations">NORAD Defense Grid Operations</option>
+                  <option value="Pacific Fleet Logistics Cmd">Pacific Fleet Logistics Cmd</option>
+                  <option value="Cyber Defense Incident Fund">Cyber Defense Incident Fund</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Authorization Memo / Cryptographic Reference</label>
+                <input type="text" id="transferMemoInput" class="form-input" placeholder="e.g. DEFENSE-ACT-ORD-4491" value="CRITICAL_RESOURCE_REPLENISHMENT">
+              </div>
+
+              <button type="submit" class="btn" style="width: 100%; margin-top: 8px;">Sign & Authorize Transfer</button>
+            </form>
+          </div>
+
+          <!-- Transaction Ledger -->
+          <div class="card">
+            <div class="card-title">Recent Sovereign Settlement Ledger</div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Reference</th>
+                    <th>Amount</th>
+                    <th>Asset</th>
+                    <th>Recipient</th>
+                    <th>Status</th>
+                    <th>Trust</th>
+                  </tr>
+                </thead>
+                <tbody id="treasuryTableBody">
+                  <tr>
+                    <td style="font-family: var(--font-mono); color: var(--accent-cyan);">TRX-8801</td>
+                    <td style="font-weight: 700; color: #fff;">$450,000</td>
+                    <td>Quantum Sovereign Bonds</td>
+                    <td>Zurich Strategic Custody</td>
+                    <td><span class="badge badge-low">SETTLED</span></td>
+                    <td style="font-family: var(--font-mono);">91.5%</td>
+                  </tr>
+                  <tr>
+                    <td style="font-family: var(--font-mono); color: var(--accent-cyan);">TRX-8802</td>
+                    <td style="font-weight: 700; color: #fff;">$125,000</td>
+                    <td>USD Cyber Contingency</td>
+                    <td>NORAD Defense Grid</td>
+                    <td><span class="badge badge-low">SETTLED</span></td>
+                    <td style="font-family: var(--font-mono);">88.0%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODULE 3: QUANTUM ENCRYPTED INTEL COMMS WIRE
+           ==================================================================== -->
+      <section id="view-quantum-comms" class="module-view">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">📡 Quantum Encrypted Intelligence Wire</h2>
+            <p class="page-subtitle">Draft and transmit tactical cables encrypted with keys derived from Layer 1 PUF and sealed by Layer 2 TPM.</p>
+          </div>
+          <div>
+            <span class="badge badge-low">POST-QUANTUM CIPHERS ACTIVE</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Transmission Composer -->
+          <div class="card">
+            <div class="card-title">Draft Secure Transmission Cable</div>
+            <form id="intelMessageForm">
+              <div class="form-group">
+                <label class="form-label">Transmission Cipher Suite</label>
+                <select id="intelCipherSelect" class="form-select">
+                  <option value="Kyber-1024">Lattice Kyber-1024 (Post-Quantum KEM)</option>
+                  <option value="Quantum One-Time Pad">Quantum One-Time Pad (Q-OTP / PUF Seeded)</option>
+                  <option value="AES-256-GCM">AES-256-GCM (TPM PCR Sealed)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Target Satellite Transponder / Uplink</label>
+                <select id="intelRecipientSelect" class="form-select">
+                  <option value="Orbital-Sat-4">Orbital-Sat-4 (Low Earth Orbit)</option>
+                  <option value="Sub-Surface Comms-2">Sub-Surface Comms-2 (VLF)</option>
+                  <option value="DefCon Command Net">DefCon Command Net (Secure Fiber)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Message Payload (Keystroke Biometrics Captured Live)</label>
+                <textarea id="intelTextInput" class="form-textarea" rows="4" placeholder="Type tactical message here. Your natural keystroke hold & flight cadence is actively verified..."></textarea>
+              </div>
+
+              <button type="submit" class="btn" style="width: 100%;">Encrypt with PUF Root & Transmit</button>
+            </form>
+          </div>
+
+          <!-- Live Encrypted Intelligence Stream -->
+          <div class="card">
+            <div class="card-title">
+              <span>Incoming Classified Cable Wire</span>
+              <span style="font-size: 11px; color: var(--status-green);">● Live Feed</span>
+            </div>
+            <div id="intelFeedList" style="max-height: 380px; overflow-y: auto;">
+              <!-- Dynamic intel feed populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODULE 4: SECURITY LAYER LABORATORY (REVIEWER DEEP-DIVE)
+           ==================================================================== -->
+      <section id="view-security-lab" class="module-view">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">🔬 Security Architecture Diagnostic Laboratory</h2>
+            <p class="page-subtitle">Interactive hardware verification deck for Layer 1 PUF, Layer 2 TPM 2.0 PCRs, and Step 7 Quantum-Inspired ML.</p>
+          </div>
+          <div>
+            <span class="badge badge-low">EVALUATOR BENCHMARK SUITE</span>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <!-- Layer 1 PUF Diagnostic -->
+          <div class="card">
+            <div class="card-title">Layer 1: Software Arbiter PUF</div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+              Harvests CPU timing jitter entropy to evaluate silicon delay paths & fuzzy extractor key reproduction.
+            </p>
+
+            <div class="form-group">
+              <label class="form-label">Simulate Environmental Thermal Noise: <strong id="pufNoiseVal" style="color: var(--accent-cyan);">4%</strong></label>
+              <input type="range" id="pufNoiseSlider" class="form-range" min="0.0" max="0.15" step="0.01" value="0.04">
+            </div>
+
+            <button id="btnTestPufCrp" class="btn btn-secondary" style="width: 100%; margin-bottom: 12px;">Evaluate 128-Bit Challenge Response</button>
+            <div id="pufCrpOutput" class="terminal-block" style="min-height: 120px;">Click above to test live PUF CRP generation...</div>
+          </div>
+
+          <!-- Layer 2 TPM 2.0 PCR Diagnostic -->
+          <div class="card">
+            <div class="card-title">Layer 2: TPM 2.0 Platform Integrity</div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+              Seals the PUF key to Platform Configuration Registers (PCRs). Tampering triggers cryptographic rejection.
+            </p>
+
+            <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+              <button id="btnTamperPcr14" class="btn btn-danger" style="flex: 1; font-size: 11px;">Corrupt PCR 14</button>
+              <button id="btnRestorePcr14" class="btn btn-secondary" style="flex: 1; font-size: 11px;">Restore Golden</button>
+            </div>
+
+            <div class="table-container" style="max-height: 220px; overflow-y: auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Register</th>
+                    <th>Measurement Description</th>
+                    <th>SHA-256 Digest</th>
+                    <th>State</th>
+                  </tr>
+                </thead>
+                <tbody id="pcrTableBody">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Layer 3 / Step 7 QML Circuit Diagnostic -->
+          <div class="card">
+            <div class="card-title">Step 7: Quantum-Inspired ML (PennyLane)</div>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+              Variational Quantum Classifier (VQC) with 4-qubit circular CNOT entanglement on <code style="color: var(--accent-cyan);">default.qubit</code>.
+            </p>
+
+            <div id="qmlCircuitAscii" class="terminal-block" style="max-height: 180px; overflow: auto; margin-bottom: 12px;">
+              Loading PennyLane quantum circuit...
+            </div>
+
+            <div style="background: rgba(10, 15, 29, 0.7); padding: 10px; border-radius: 6px; font-size: 11px; color: var(--text-muted);">
+              <div>• Quantum Feature Map: <strong>Hadamard + Ry Angle Embedding</strong></div>
+              <div>• Entanglement Topology: <strong>Circular CNOT Ring (All-to-All)</strong></div>
+              <div>• Quantum Optimizer: <strong>PennyLane AdamOptimizer (Loss: ~0.16)</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           MODULE 5: CYBER THREAT AUDIT MATRIX
+           ==================================================================== -->
+      <section id="view-audit-matrix" class="module-view">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">📜 Cyber Threat Audit Matrix & Event Ledger</h2>
+            <p class="page-subtitle">Chronological, immutable audit trail of all continuous biometric evaluations, security gates, and threat neutralizations.</p>
+          </div>
+          <div>
+            <span class="badge badge-low">IMMUTABLE LOGGING ACTIVE</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Live Security Telemetry Audit Stream</div>
+          <div class="table-container" style="max-height: 520px; overflow-y: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Layer Origin</th>
+                  <th>Event Type</th>
+                  <th>Evaluation & Technical Details</th>
+                  <th>Trust Score</th>
+                </tr>
+              </thead>
+              <tbody id="auditLogBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       FLOATING LIVE TELEMETRY TOAST (BOTTOM RIGHT)
+       ======================================================================== -->
+  <div class="telemetry-toast">
+    <div class="telemetry-pulse"></div>
+    <span id="telemetryToastText">QML Biometric Engine Live | Initialized</span>
+  </div>
+
+  <!-- ========================================================================
+       CRITICAL LOCKDOWN MODAL OVERLAY
+       ======================================================================== -->
+  <div id="lockdownModal" class="modal-backdrop">
+    <div class="modal-card critical-lockdown">
+      <div class="modal-icon">🚨</div>
+      <h3 id="lockdownTitle" class="modal-title red">ZERO-TRUST SESSION COMPROMISED</h3>
+      <p id="lockdownReason" class="modal-text">
+        The Quantum Behavioral Biometrics Classifier detected anomalous keystroke cadence and erratic mouse trajectories.
+        Trust score dropped below the quarantine threshold (50%). Session frozen and cryptographic keys evicted.
+      </p>
+      <div class="modal-actions">
+        <button id="btnModalReset" class="btn btn-danger">Emergency Admin Reset & Re-Enroll</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       STEP-UP PUF CHALLENGE MODAL (WARNING ELEVATED RISK)
+       ======================================================================== -->
+  <div id="stepUpModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-icon">⚠️</div>
+      <h3 class="modal-title amber">SECURITY ADVISORY: ELEVATED RISK</h3>
+      <p id="stepUpReason" class="modal-text">
+        Behavioral biometric telemetry indicates subtle variance. To execute this high-clearance operation, verify physical terminal possession via Layer 1 Software PUF challenge.
+      </p>
+      <div class="modal-actions">
+        <button id="btnModalPufVerify" class="btn">Authenticate Layer 1 PUF</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('stepUpModal').classList.remove('active')">Cancel Operation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/js/biometrics.js"></script>
+  <script src="/js/security.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
